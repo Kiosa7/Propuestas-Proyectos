@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta — Plataforma de administración de terrenos, contratos y pagos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --paper-2:#F5F7F6; --ink:#14181D; --ink-2:#3C4653;
+  --muted:#6E7A88; --line:#E3E7EB; --accent:#0E7A55; --accent-soft:#E4F2EC;
+  --s-disp:#0E7A55; --s-apar:#C08207; --s-proc:#2563A8;
+  --s-vend:#C0392B; --s-liqu:#7A4FB5; --s-nodi:#4A5259;
+  --max:1020px;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:#EEF1F0;color:var(--ink);
+  font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;font-size:16.5px;line-height:1.6;}
+.sheet{max-width:var(--max);margin:0 auto;background:var(--paper);padding:0 48px 72px;
+  box-shadow:0 1px 40px rgba(20,24,29,.07);}
+
+h1,h2,h3,h4{font-family:"Archivo",Arial,sans-serif;font-weight:700;letter-spacing:-.015em;line-height:1.15;margin:0;}
+h1{font-size:44px;} h2{font-size:26px;margin-bottom:6px;} h3{font-size:18px;margin-bottom:4px;}
+h4{font-size:15px;font-weight:600;margin-bottom:2px;}
+p{margin:0 0 12px;color:var(--ink-2);}
+strong{color:var(--ink);font-weight:600;}
+ul{margin:0 0 12px;padding-left:18px;color:var(--ink-2);} li{margin-bottom:5px;}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 8px;}
+.lead{font-size:19px;line-height:1.55;color:var(--ink-2);}
+.mono{font-family:"IBM Plex Mono",monospace;}
+
+/* portada */
+.cover{padding:64px 0 40px;border-bottom:1px solid var(--line);}
+.cover-top{display:flex;justify-content:space-between;align-items:baseline;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);
+  letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line);
+  padding-bottom:12px;margin-bottom:44px;}
+.brand{color:var(--ink);font-weight:500;}
+.cover h1{max-width:16ch;margin-bottom:18px;}
+.cover .lead{max-width:52ch;}
+.cover-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:48px;}
+.meta div{background:var(--paper);padding:14px 16px;}
+.meta dt{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.meta dd{margin:0;font-weight:600;font-size:15px;}
+.plano{width:100%;height:auto;display:block;}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-2);}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.dot{width:9px;height:9px;border-radius:2px;display:inline-block;}
+
+/* secciones */
+section{padding:38px 0;border-bottom:1px solid var(--line);}
+section:last-of-type{border-bottom:0;}
+.snum{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);letter-spacing:.1em;}
+.sec-head{display:flex;gap:14px;align-items:baseline;margin-bottom:16px;}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 6px;}
+.cards.two{grid-template-columns:repeat(2,1fr);}
+.card{border:1px solid var(--line);padding:16px 18px;background:var(--paper);}
+.card h4{margin-bottom:6px;}
+.card p{font-size:15px;margin:0;color:var(--ink-2);}
+.card ul{font-size:15px;margin:6px 0 0;}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:16px 20px;margin:18px 0;}
+.callout p{margin:0;color:var(--ink);}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:20px 0 8px;}
+.flow .step{font-family:"IBM Plex Mono",monospace;font-size:12.5px;border:1px solid var(--line);
+  border-bottom:2px solid var(--accent);padding:9px 13px;background:var(--paper);white-space:nowrap;}
+.flow .arrow{color:var(--muted);font-size:14px;}
+
+.doc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;}
+.doc th,.doc td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+.doc th{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:400;border-bottom:1px solid var(--ink);}
+.doc td.k{font-weight:600;color:var(--ink);width:34%;}
+
+.status{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;}
+.status .mark{font-family:"IBM Plex Mono",monospace;font-size:11px;color:#fff;padding:1px 6px;border-radius:2px;}
+
+.price{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);margin:20px 0;}
+.price > div{background:var(--paper);padding:26px 24px;}
+.price .amount{font-family:"Archivo",sans-serif;font-weight:700;font-size:40px;letter-spacing:-.02em;
+  color:var(--ink);line-height:1.1;margin:4px 0 2px;}
+.price .amount span{font-size:17px;font-weight:500;color:var(--muted);letter-spacing:0;}
+.price .note{font-size:14px;color:var(--muted);margin:0;}
+.pay-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;}
+.pay-step{border:1px solid var(--line);border-top:3px solid var(--accent);padding:16px 18px;}
+.pay-step .when{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);}
+.pay-step .amt{font-family:"Archivo",sans-serif;font-weight:700;font-size:27px;letter-spacing:-.02em;margin:4px 0 4px;}
+.pay-step p{font-size:14px;margin:0;}
+
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:2px 7px;margin:0 4px 6px 0;}
+.tbd{color:var(--muted);font-style:italic;}
+.close{background:var(--ink);color:#fff;padding:34px 32px;margin-top:34px;}
+.close h2{color:#fff;} .close p{color:#C9D2DA;} .close .eyebrow{color:#7FD3B2;}
+.sign{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:24px;
+  padding-top:18px;border-top:1px solid #2A3138;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#8C99A5;}
+
+/* =========================================================
+   MOCKUPS — todo va dentro de .mk para no chocar con el documento
+   ========================================================= */
+.mk{margin:18px 0 4px;}
+.mk .cap{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+.mk .cap b{font-family:"Archivo",sans-serif;font-size:15px;}
+.mk .cap .who{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;border:1px solid var(--line);color:var(--muted);padding:2px 7px;}
+.mk .note{font-size:14px;color:var(--muted);margin:8px 0 0;}
+.mk .frame{background:var(--paper);border:1px solid #D6DCDA;border-radius:7px;overflow:hidden;
+  box-shadow:0 6px 22px rgba(20,24,29,.09);}
+.mk .chrome{display:flex;align-items:center;gap:7px;padding:7px 11px;background:#F0F3F2;border-bottom:1px solid var(--line);}
+.mk .chrome i{width:8px;height:8px;border-radius:50%;background:#D3DAD8;display:block;}
+.mk .chrome .url{flex:1;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--muted);}
+
+.mk .app{display:grid;grid-template-columns:150px 1fr;min-height:420px;}
+.mk .side{background:#101418;color:#C9D2DA;padding:12px 0;}
+.mk .side .logo{padding:0 12px 12px;border-bottom:1px solid #232A31;margin-bottom:9px;}
+.mk .side .logo b{display:block;font-family:"Archivo",sans-serif;color:#fff;font-size:13px;}
+.mk .side .logo span{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.12em;color:#7C8A96;text-transform:uppercase;}
+.mk .nav{display:flex;flex-direction:column;}
+.mk .nav a{padding:5px 12px;font-size:11.5px;color:#AEB9C4;text-decoration:none;border-left:2px solid transparent;}
+.mk .nav a.on{background:#1A2127;color:#fff;border-left-color:var(--accent);font-weight:600;}
+.mk .nav .grp{padding:11px 12px 3px;font-family:"IBM Plex Mono",monospace;font-size:8px;
+  letter-spacing:.14em;color:#5E6C78;text-transform:uppercase;}
+.mk .main{background:var(--paper-2);display:flex;flex-direction:column;}
+.mk .top{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--line);}
+.mk .search{flex:1;max-width:250px;border:1px solid var(--line);border-radius:4px;padding:5px 9px;
+  font-size:11.5px;color:var(--muted);background:var(--paper-2);}
+.mk .spacer{flex:1;}
+.mk .chip{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);}
+.mk .av{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-size:9.5px;font-weight:600;}
+.mk .bd{padding:14px;flex:1;}
+.mk .page-h{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;gap:10px;flex-wrap:wrap;}
+.mk .page-h h5{font-family:"Archivo",sans-serif;font-size:17px;font-weight:700;margin:0;letter-spacing:-.02em;}
+.mk .sub{font-size:11.5px;color:var(--muted);}
+.mk .crumb{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;}
+
+.mk .btn{display:inline-block;background:var(--accent);color:#fff;font-size:11.5px;font-weight:600;
+  padding:6px 11px;border-radius:4px;border:1px solid var(--accent);}
+.mk .btn.ghost{background:var(--paper);color:var(--ink-2);border-color:var(--line);}
+.mk .btn.block{display:block;text-align:center;}
+
+.mk .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
+.mk .kpi{background:var(--paper);border:1px solid var(--line);padding:9px 10px;}
+.mk .kpi .lb{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.mk .kpi .vl{font-family:"Archivo",sans-serif;font-weight:700;font-size:17px;margin-top:3px;letter-spacing:-.02em;}
+.mk .kpi .vl.sm{font-size:14px;}
+
+.mk .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:11px;}
+.mk .cols.even{grid-template-columns:1fr 1fr;}
+.mk .cols.wide-l{grid-template-columns:2fr 1fr;}
+.mk .panel{background:var(--paper);border:1px solid var(--line);}
+.mk .panel-h{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-bottom:1px solid var(--line);}
+.mk .panel-h h6{font-family:"Archivo",sans-serif;font-size:12px;font-weight:700;margin:0;}
+.mk .panel-h a{font-size:10.5px;color:var(--accent);text-decoration:none;font-weight:600;}
+.mk .panel-b{padding:10px 11px;}
+.mk .panel-b.flush{padding:0;}
+
+.mk table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.mk th{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:400;text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);}
+.mk td{padding:7px 11px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:middle;}
+.mk tr:last-child td{border-bottom:0;}
+.mk td b{color:var(--ink);font-weight:600;}
+.mk .n{font-family:"IBM Plex Mono",monospace;}
+.mk .right{text-align:right;}
+.mk .dim{color:var(--muted);}
+
+.mk .badge{display:inline-flex;align-items:center;gap:4px;font-family:"IBM Plex Mono",monospace;
+  font-size:8.5px;letter-spacing:.04em;padding:2px 6px;border-radius:3px;border:1px solid;background:var(--paper);}
+.mk .badge::before{content:"";width:6px;height:6px;border-radius:2px;background:currentColor;}
+.mk .b-disp{color:var(--s-disp);border-color:#BFE0D2;background:#EFF7F3;}
+.mk .b-apar{color:var(--s-apar);border-color:#EEDDB4;background:#FBF5E8;}
+.mk .b-proc{color:var(--s-proc);border-color:#C6D8EC;background:#EFF4FA;}
+.mk .b-vend{color:var(--s-vend);border-color:#EEC7C2;background:#FBF0EF;}
+.mk .b-liqu{color:var(--s-liqu);border-color:#D9CBEC;background:#F5F0FB;}
+.mk .b-nodi{color:var(--s-nodi);border-color:#D5DADC;background:#F1F3F4;}
+
+.mk .alert{display:flex;gap:9px;align-items:flex-start;padding:8px 11px;border-bottom:1px solid var(--line);}
+.mk .alert:last-child{border-bottom:0;}
+.mk .alert .cnt{font-family:"Archivo",sans-serif;font-weight:700;font-size:16px;min-width:24px;text-align:right;}
+.mk .alert .tx{font-size:11.5px;color:var(--ink-2);}
+.mk .alert .tx small{display:block;color:var(--muted);font-size:10.5px;}
+.mk .alert.crit .cnt{color:var(--s-vend);}
+.mk .alert.warn .cnt{color:var(--s-apar);}
+.mk .alert.info .cnt{color:var(--s-proc);}
+
+.mk .timeline{position:relative;padding-left:14px;}
+.mk .timeline .ev{position:relative;padding-bottom:11px;font-size:11.5px;color:var(--ink-2);}
+.mk .timeline .ev::before{content:"";position:absolute;left:-14px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.mk .timeline .ev::after{content:"";position:absolute;left:-11.5px;top:13px;bottom:0;width:1px;background:var(--line);}
+.mk .timeline .ev:last-child::after{display:none;}
+.mk .timeline .d{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--muted);letter-spacing:.06em;}
+
+.mk .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:11px;}
+.mk .tabs span{padding:6px 10px;font-size:11.5px;color:var(--muted);border-bottom:2px solid transparent;}
+.mk .tabs span.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent);}
+
+.mk .field{margin-bottom:9px;}
+.mk .field label{display:block;font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.mk .inp{border:1px solid var(--line);border-radius:4px;padding:6px 9px;background:var(--paper);font-size:12px;color:var(--ink);}
+.mk .inp.ph{color:var(--muted);}
+.mk .inp.sel::after{content:"▾";float:right;color:var(--muted);}
+.mk .field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mk .drop{border:1.5px dashed var(--line);border-radius:5px;padding:13px;text-align:center;color:var(--muted);font-size:11.5px;background:var(--paper-2);}
+
+.mk .summary{background:var(--accent-soft);border:1px solid #C6E3D6;padding:9px 11px;}
+.mk .summary .row{display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0;}
+.mk .summary .row b{font-family:"IBM Plex Mono",monospace;}
+.mk .summary .row.total{border-top:1px solid #C6E3D6;margin-top:5px;padding-top:6px;font-weight:600;color:var(--ink);}
+.mk .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;}
+.mk .bar i{display:block;height:100%;background:var(--accent);}
+
+.mk .cal{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line);}
+.mk .cal .dh{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:4px;text-align:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper-2);}
+.mk .cal .dy{min-height:50px;padding:4px 5px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
+.mk .cal .dy .d{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:9px;}
+.mk .cal .dy.off .d{color:#C4CCD2;}
+.mk .cal .dy.today{background:var(--accent-soft);}
+.mk .cal .cev{display:block;margin-top:2px;font-size:8.5px;padding:2px 3px;border-radius:2px;
+  font-family:"IBM Plex Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mk .ev-due{background:#FBF0EF;color:var(--s-vend);border-left:2px solid var(--s-vend);}
+.mk .ev-next{background:#FBF5E8;color:var(--s-apar);border-left:2px solid var(--s-apar);}
+.mk .ev-paid{background:#EFF7F3;color:var(--s-disp);border-left:2px solid var(--s-disp);}
+
+.mk .mapwrap{display:grid;grid-template-columns:1fr 210px;min-height:330px;}
+.mk .mapcanvas{background:#EDF1EF;position:relative;}
+.mk .mapcanvas svg{width:100%;height:100%;display:block;}
+.mk .maptools{position:absolute;top:8px;left:8px;display:flex;gap:5px;flex-wrap:wrap;}
+.mk .maptools span{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:4px 7px;
+  font-size:10px;color:var(--ink-2);box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.mk .maptools span.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.mk .maplegend{position:absolute;bottom:8px;left:8px;background:var(--paper);border:1px solid var(--line);
+  border-radius:4px;padding:6px 8px;display:flex;gap:8px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:8.5px;color:var(--ink-2);}
+.mk .maplegend b{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px;}
+.mk .mapside{border-left:1px solid var(--line);background:var(--paper);padding:11px;}
+
+.mk .phones{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;}
+.mk .phone{width:260px;border:7px solid #101418;border-radius:22px;overflow:hidden;background:var(--paper);
+  box-shadow:0 8px 24px rgba(20,24,29,.14);}
+.mk .ph-top{background:#101418;color:#8C99A5;font-family:"IBM Plex Mono",monospace;font-size:8px;
+  display:flex;justify-content:space-between;padding:2px 12px 6px;}
+.mk .ph-h{display:flex;justify-content:space-between;align-items:center;padding:9px 12px 7px;
+  background:var(--paper);border-bottom:1px solid var(--line);}
+.mk .ph-h b{font-family:"Archivo",sans-serif;font-size:13px;}
+.mk .ph-body{background:var(--paper-2);min-height:400px;padding:11px;}
+.mk .ph-nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:var(--paper);padding:6px 0;}
+.mk .ph-nav i{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:8px;color:var(--muted);}
+.mk .ph-nav i.on{color:var(--accent);font-weight:500;}
+.mk .hero-pay{background:var(--ink);color:#fff;padding:13px;border-radius:6px;}
+.mk .hero-pay .lb{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.12em;color:#7FD3B2;text-transform:uppercase;}
+.mk .hero-pay .amt{font-family:"Archivo",sans-serif;font-weight:700;font-size:27px;letter-spacing:-.02em;margin:3px 0 1px;}
+.mk .hero-pay .dt{color:#C9D2DA;font-size:11.5px;}
+.mk .mini{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:9px 10px;margin-top:8px;}
+.mk .mini .lb{font-family:"IBM Plex Mono",monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.mk .mini .vl{font-weight:600;font-size:12.5px;margin-top:2px;}
+.mk .mini .vl.big{font-family:"Archivo",sans-serif;font-size:18px;font-weight:700;letter-spacing:-.02em;}
+.mk .rowlist{background:var(--paper);border:1px solid var(--line);border-radius:5px;margin-top:8px;}
+.mk .rowlist div{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;
+  border-bottom:1px solid var(--line);font-size:11.5px;}
+.mk .rowlist div:last-child{border-bottom:0;}
+.mk .sheet-up{background:var(--paper);border-top:1px solid var(--line);border-radius:12px 12px 0 0;
+  padding:10px 12px;box-shadow:0 -4px 18px rgba(0,0,0,.08);position:absolute;left:0;right:0;bottom:0;}
+.mk .grabber{width:30px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px;}
+.mk .phcap{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--muted);
+  text-align:center;margin-top:7px;letter-spacing:.08em;text-transform:uppercase;}
+
+.mk .tokens{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.mk .tokenbox{border:1px solid var(--line);padding:13px 15px;background:var(--paper);}
+.mk .tokenbox h6{font-family:"Archivo",sans-serif;font-size:12px;margin:0 0 9px;}
+.mk .swatches{display:flex;gap:5px;flex-wrap:wrap;}
+.mk .sw{width:36px;height:36px;border-radius:3px;position:relative;}
+.mk .sw i{position:absolute;bottom:-15px;left:0;font-family:"IBM Plex Mono",monospace;font-size:7.5px;color:var(--muted);font-style:normal;}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;}
+  .sheet{padding:0 18px 48px;}
+  h1{font-size:31px;} h2{font-size:21px;}
+  .cover{padding:34px 0 26px;}
+  .cover-grid{grid-template-columns:1fr;gap:26px;}
+  .cover h1{max-width:none;}
+  .cover-top{flex-direction:column;gap:4px;align-items:flex-start;}
+  .meta{grid-template-columns:1fr 1fr;margin-top:30px;}
+  .cards,.cards.two,.price,.pay-split{grid-template-columns:1fr;}
+  .flow{flex-direction:column;align-items:stretch;}
+  .flow .step{white-space:normal;text-align:center;}
+  .flow .arrow{text-align:center;}
+  .doc table,.doc tbody,.doc tr,.doc td{display:block;width:100%;}
+  .doc thead{display:none;}
+  .doc tr{border-bottom:1px solid var(--line);padding:8px 0;}
+  .doc td{border:0;padding:2px 0;}
+  .doc td.k{width:auto;}
+  .mk .frame{overflow-x:auto;}
+  .mk .app,.mk .mapwrap{min-width:820px;}
+  .mk .tokens{grid-template-columns:1fr;}
+}
+@media print{
+  body{background:#fff;font-size:11pt;}
+  .sheet{box-shadow:none;max-width:none;padding:0;}
+  section{break-inside:avoid;page-break-inside:avoid;}
+  .cover{page-break-after:always;}
+  .card,.price,.callout,.doc table,.mk .frame,.mk .phone{break-inside:avoid;}
+  .mk .frame{box-shadow:none;}
+  @page{margin:12mm;}
+}
+</style>
+</head>
+<body>
+<main class="sheet doc">
+
+<!-- ============ 1. PORTADA ============ -->
+<header class="cover">
+  <div class="cover-top">
+    <span class="brand">PcElectronics</span>
+    <span>Preparada para Orlando Manzanares · 2026</span>
+  </div>
+  <div class="cover-grid">
+    <div>
+      <p class="eyebrow">Propuesta comercial</p>
+      <h1>Plataforma de administración de terrenos, contratos y pagos</h1>
+      <p class="lead">Una sola plataforma, accesible desde computadora, tablet o teléfono, para saber en todo momento qué terrenos tiene, quién le debe, cuánto y cuándo.</p>
+    </div>
+    <div>
+      <svg class="plano" viewBox="0 0 380 300" role="img" aria-label="Plano ilustrativo de una manzana con lotes en distintos estados">
+        <rect x="0" y="0" width="380" height="300" fill="#F5F7F6"/>
+        <path d="M0 46 H380 M0 254 H380 M28 0 V300 M352 0 V300" stroke="#E3E7EB" stroke-width="10" fill="none"/>
+        <text x="34" y="20" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6E7A88">MANZANA A</text>
+        <text x="286" y="20" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6E7A88">ETAPA 1</text>
+        <g font-family="IBM Plex Mono, monospace" font-size="9" fill="#FFFFFF">
+          <rect x="40" y="60" width="72" height="82" fill="#0E7A55"/><text x="48" y="76">A-11</text>
+          <rect x="118" y="60" width="72" height="82" fill="#0E7A55"/><text x="126" y="76">A-12</text>
+          <rect x="196" y="60" width="72" height="82" fill="#C08207"/><text x="204" y="76">A-13</text>
+          <rect x="274" y="60" width="66" height="82" fill="#C0392B"/><text x="282" y="76">A-14</text>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="9" fill="#FFFFFF">
+          <rect x="40" y="150" width="72" height="82" fill="#7A4FB5"/><text x="48" y="166">A-21</text>
+          <rect x="118" y="150" width="72" height="82" fill="#2563A8"/><text x="126" y="166">A-22</text>
+          <rect x="196" y="150" width="72" height="82" fill="#0E7A55"/><text x="204" y="166">A-23</text>
+          <rect x="274" y="150" width="66" height="82" fill="#4A5259"/><text x="282" y="166">A-24</text>
+        </g>
+        <rect x="195" y="59" width="74" height="84" fill="none" stroke="#14181D" stroke-width="2.5"/>
+        <g>
+          <rect x="150" y="196" width="176" height="70" fill="#FFFFFF" stroke="#14181D" stroke-width="1"/>
+          <text x="162" y="216" font-family="Archivo, sans-serif" font-size="14" font-weight="700" fill="#14181D">Lote A-13</text>
+          <text x="162" y="234" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6E7A88">120 m² · APARTADO</text>
+          <text x="162" y="252" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6E7A88">Saldo $125,000</text>
+        </g>
+      </svg>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--s-disp)"></i>Disponible</span>
+        <span><i class="dot" style="background:var(--s-apar)"></i>Apartado</span>
+        <span><i class="dot" style="background:var(--s-proc)"></i>En proceso</span>
+        <span><i class="dot" style="background:var(--s-vend)"></i>Vendido</span>
+        <span><i class="dot" style="background:var(--s-liqu)"></i>Liquidado</span>
+        <span><i class="dot" style="background:var(--s-nodi)"></i>No disponible</span>
+      </div>
+    </div>
+  </div>
+  <dl class="meta">
+    <div><dt>Cliente</dt><dd>Orlando Manzanares</dd></div>
+    <div><dt>Preparado por</dt><dd>PcElectronics</dd></div>
+    <div><dt>Fecha</dt><dd>25 de agosto de 2026</dd></div>
+    <div><dt>Inversión</dt><dd>$23,000 MXN</dd></div>
+  </dl>
+</header>
+
+<!-- ============ 2. INTRODUCCIÓN ============ -->
+<section>
+  <div class="sec-head"><span class="snum">02</span><h2>Introducción</h2></div>
+  <p>Vender terrenos es un negocio de seguimiento. Cada lote tiene un cliente, cada cliente tiene un contrato, cada contrato tiene un calendario y cada calendario genera pagos que hay que cobrar a tiempo. Cuando esa información vive en varios lugares, el negocio funciona, pero funciona con esfuerzo.</p>
+  <p>Esta propuesta plantea reunir todo eso en <strong>una sola plataforma web</strong>: terrenos, clientes, contratos, pagos, calendario y recordatorios, más un portal privado donde cada cliente consulta lo suyo sin necesidad de llamar a la oficina.</p>
+  <p>A lo largo del documento se incluyen <strong>imágenes del diseño real de cada pantalla</strong>, para que pueda ver cómo se verá la plataforma antes de que se construya. Los datos que aparecen en ellas son de ejemplo.</p>
+</section>
+
+<!-- ============ 3. SITUACIÓN ACTUAL ============ -->
+<section>
+  <div class="sec-head"><span class="snum">03</span><h2>Situación actual</h2></div>
+  <p>Hoy la administración se apoya en herramientas que no fueron hechas para este negocio:</p>
+  <div class="cards">
+    <div class="card"><h4>Información dispersa</h4><p>Excel, libretas, mensajes de WhatsApp, correos y carpetas físicas. Cada dato vive en un lugar distinto.</p></div>
+    <div class="card"><h4>Seguimiento manual</h4><p>Recordar quién debe y avisarle depende de una persona y de su memoria, no de un sistema.</p></div>
+    <div class="card"><h4>Disponibilidad incierta</h4><p>Saber qué lotes están libres exige preguntar, revisar el plano impreso o buscar en varios archivos.</p></div>
+    <div class="card"><h4>Riesgo de error</h4><p>Saldos que se calculan a mano, pagos que se registran dos veces, contratos con versiones distintas.</p></div>
+    <div class="card"><h4>Consultas repetidas</h4><p>El cliente llama para preguntar cuánto debe y cuándo paga. Cada consulta ocupa tiempo del equipo.</p></div>
+    <div class="card"><h4>Sin historial</h4><p>Es difícil saber quién modificó un precio, quién registró un pago o cuándo se envió un recordatorio.</p></div>
+  </div>
+</section>
+
+<!-- ============ 4. SOLUCIÓN PROPUESTA ============ -->
+<section>
+  <div class="sec-head"><span class="snum">04</span><h2>Solución propuesta</h2></div>
+  <p>Una plataforma web privada de la empresa, con tres accesos distintos —administrador, empleado y cliente— donde toda la operación sigue un solo camino:</p>
+  <div class="flow" role="list">
+    <span class="step" role="listitem">Cliente</span><span class="arrow">→</span>
+    <span class="step" role="listitem">Terreno</span><span class="arrow">→</span>
+    <span class="step" role="listitem">Contrato</span><span class="arrow">→</span>
+    <span class="step" role="listitem">Calendario</span><span class="arrow">→</span>
+    <span class="step" role="listitem">Pago</span><span class="arrow">→</span>
+    <span class="step" role="listitem">Notificación</span>
+  </div>
+  <p>Se registra al cliente, se le asigna un terreno, se genera su contrato, el sistema crea solo el calendario de pagos, cada pago se registra con su comprobante y los recordatorios salen por correo de forma automática.</p>
+  <div class="callout">
+    <p><strong>Principio de diseño:</strong> simple para el cliente, completa para el administrador y práctica para los empleados. Cada pantalla tiene una función clara y una acción principal.</p>
+  </div>
+
+  <h3 style="margin-top:24px;">Así se verá la pantalla principal</h3>
+  <div class="mk">
+    <div class="cap"><b>Inicio del administrador</b><span class="who">Administrador</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/inicio</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav">
+            <a class="on" href="#">Inicio</a><a href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a>
+            <a href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a>
+            <span class="grp">Administración</span>
+            <a href="#">Empleados</a><a href="#">Documentos</a><a href="#">Notificaciones</a><a href="#">Reportes</a><a href="#">Auditoría</a>
+          </nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span>
+            <span class="chip"><span class="av">OM</span> Orlando M. · Administrador</span></div>
+          <div class="bd">
+            <div class="page-h">
+              <div><h5>Buenos días, Orlando</h5><div class="sub">Martes 25 de agosto de 2026</div></div>
+              <span class="btn">Registrar pago</span>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><div class="lb">Cobrado del mes</div><div class="vl n">$182,400</div></div>
+              <div class="kpi"><div class="lb">Por cobrar</div><div class="vl n">$1,245,000</div></div>
+              <div class="kpi"><div class="lb">Vencido</div><div class="vl n" style="color:var(--s-vend)">$63,500</div></div>
+              <div class="kpi"><div class="lb">Contratos activos</div><div class="vl">38</div></div>
+              <div class="kpi"><div class="lb">Clientes</div><div class="vl">52</div></div>
+            </div>
+            <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+              <div class="kpi"><div class="lb">Disponibles</div><div class="vl sm">64 <span class="badge b-disp">DIS</span></div></div>
+              <div class="kpi"><div class="lb">Apartados</div><div class="vl sm">11 <span class="badge b-apar">APA</span></div></div>
+              <div class="kpi"><div class="lb">Vendidos</div><div class="vl sm">38 <span class="badge b-vend">VEN</span></div></div>
+              <div class="kpi"><div class="lb">Liquidados</div><div class="vl sm">17 <span class="badge b-liqu">LIQ</span></div></div>
+            </div>
+            <div class="cols">
+              <div class="panel">
+                <div class="panel-h"><h6>Pagos de esta semana</h6><a href="#">Ver calendario</a></div>
+                <div class="panel-b flush">
+                  <table>
+                    <thead><tr><th>Cliente</th><th>Contrato</th><th>Vence</th><th class="right">Importe</th><th>Estado</th></tr></thead>
+                    <tbody>
+                      <tr><td><b>Juan Pérez</b></td><td class="n">CT-2026-001</td><td class="n">26 ago</td><td class="right n">$5,000</td><td><span class="badge b-apar">Próximo</span></td></tr>
+                      <tr><td><b>María López</b></td><td class="n">CT-2026-014</td><td class="n">27 ago</td><td class="right n">$7,500</td><td><span class="badge b-apar">Próximo</span></td></tr>
+                      <tr><td><b>Ramón Ávila</b></td><td class="n">CT-2025-092</td><td class="n">18 ago</td><td class="right n">$6,200</td><td><span class="badge b-vend">Vencido</span></td></tr>
+                      <tr><td><b>Luis Bañuelos</b></td><td class="n">CT-2025-071</td><td class="n">12 ago</td><td class="right n">$9,300</td><td><span class="badge b-vend">Vencido</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-h"><h6>Atención requerida</h6></div>
+                <div class="panel-b flush">
+                  <div class="alert crit"><span class="cnt">12</span><span class="tx">pagos vencidos<small>$63,500 en total</small></span></div>
+                  <div class="alert warn"><span class="cnt">8</span><span class="tx">pagos próximos<small>Vencen en 7 días</small></span></div>
+                  <div class="alert info"><span class="cnt">3</span><span class="tx">contratos pendientes de firma</span></div>
+                  <div class="alert info"><span class="cnt">5</span><span class="tx">clientes con documentación pendiente</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">En cinco segundos se responde cómo va el negocio y qué necesita atención hoy.</p>
+  </div>
+</section>
+
+<!-- ============ 5. BENEFICIOS ============ -->
+<section>
+  <div class="sec-head"><span class="snum">05</span><h2>Beneficios</h2></div>
+  <table>
+    <thead><tr><th>Hoy</th><th>Con la plataforma</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Buscar en varios archivos</td><td>Un solo lugar con clientes, terrenos, contratos y pagos</td></tr>
+      <tr><td class="k">Revisar el plano impreso</td><td>Mapa interno con la disponibilidad actualizada de cada lote</td></tr>
+      <tr><td class="k">Calcular saldos a mano</td><td>Saldo y calendario generados automáticamente por el contrato</td></tr>
+      <tr><td class="k">Recordar avisar al cliente</td><td>Recordatorios por correo antes, el día y después del vencimiento</td></tr>
+      <tr><td class="k">Contestar la misma pregunta</td><td>El cliente consulta su saldo y su próximo pago en su portal</td></tr>
+      <tr><td class="k">Sin rastro de los cambios</td><td>Registro de quién hizo cada movimiento y cuándo</td></tr>
+      <tr><td class="k">Información solo en la oficina</td><td>Acceso desde computadora, tablet o teléfono, todos los días</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 6. USUARIOS ============ -->
+<section>
+  <div class="sec-head"><span class="snum">06</span><h2>Usuarios</h2></div>
+  <div class="cards">
+    <div class="card">
+      <h4>Administrador</h4><p>Control completo del negocio.</p>
+      <ul><li>Desarrollos, etapas, manzanas y lotes</li><li>Clientes, empleados y permisos</li><li>Contratos, pagos y calendarios</li><li>Reportes, auditoría y configuración</li></ul>
+    </div>
+    <div class="card">
+      <h4>Empleado</h4><p>Acceso según los permisos que usted le asigne.</p>
+      <ul><li>Consultar y registrar clientes</li><li>Consultar terrenos y disponibilidad</li><li>Registrar y consultar pagos</li><li>Dar seguimiento a clientes</li></ul>
+    </div>
+    <div class="card">
+      <h4>Cliente</h4><p>Únicamente su propia información.</p>
+      <ul><li>Sus terrenos y contratos</li><li>Saldo e historial de pagos</li><li>Próximo pago y calendario</li><li>Documentos y avisos</li></ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:24px;">La misma plataforma, vista por un empleado</h3>
+  <div class="mk">
+    <div class="cap"><b>Inicio del empleado</b><span class="who">Empleado</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/inicio</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Equipo de ventas</span></div>
+          <nav class="nav"><a class="on" href="#">Inicio</a><a href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a><a href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span>
+            <span class="chip"><span class="av">CG</span> Carla G. · Empleado</span></div>
+          <div class="bd">
+            <div class="page-h"><div><h5>Tu día</h5><div class="sub">6 clientes por contactar · 2 pagos por registrar</div></div>
+              <span class="btn">Registrar pago</span></div>
+            <div class="cols even">
+              <div class="panel">
+                <div class="panel-h"><h6>Clientes que necesitan atención</h6></div>
+                <div class="panel-b flush">
+                  <table><tbody>
+                    <tr><td><b>Ramón Ávila</b><br><span class="dim">Vencido hace 7 días · $6,200</span></td><td class="right"><span class="btn ghost">Llamar</span></td></tr>
+                    <tr><td><b>Luis Bañuelos</b><br><span class="dim">Vencido hace 13 días · $9,300</span></td><td class="right"><span class="btn ghost">Llamar</span></td></tr>
+                    <tr><td><b>Juan Pérez</b><br><span class="dim">Vence mañana · $5,000</span></td><td class="right"><span class="btn ghost">Recordar</span></td></tr>
+                    <tr><td><b>Sofía Rangel</b><br><span class="dim">Falta identificación</span></td><td class="right"><span class="btn ghost">Abrir</span></td></tr>
+                  </tbody></table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-h"><h6>Lotes disponibles</h6><a href="#">Ver mapa</a></div>
+                <div class="panel-b flush">
+                  <table>
+                    <thead><tr><th>Lote</th><th>Superficie</th><th class="right">Precio</th></tr></thead>
+                    <tbody>
+                      <tr><td class="n"><b>A-11</b></td><td class="n">120 m²</td><td class="right n">$300,000</td></tr>
+                      <tr><td class="n"><b>A-12</b></td><td class="n">120 m²</td><td class="right n">$300,000</td></tr>
+                      <tr><td class="n"><b>A-23</b></td><td class="n">148 m²</td><td class="right n">$355,000</td></tr>
+                      <tr><td class="n"><b>B-04</b></td><td class="n">160 m²</td><td class="right n">$390,000</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">El empleado ve tareas, no las finanzas del negocio. Usted decide con permisos qué puede consultar cada persona.</p>
+  </div>
+</section>
+
+<!-- ============ 7. MÓDULOS ============ -->
+<section>
+  <div class="sec-head"><span class="snum">07</span><h2>Módulos principales</h2></div>
+  <table>
+    <thead><tr><th>Módulo</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Dashboard</td><td>Panorama del negocio y lista de lo que requiere atención</td></tr>
+      <tr><td class="k">Clientes</td><td>Expediente digital con resumen, documentos e historial</td></tr>
+      <tr><td class="k">Empleados</td><td>Altas, accesos y permisos del equipo</td></tr>
+      <tr><td class="k">Desarrollos, etapas y manzanas</td><td>Organización del inventario de terrenos</td></tr>
+      <tr><td class="k">Terrenos</td><td>Ficha de cada lote: superficie, precio, estado y ubicación</td></tr>
+      <tr><td class="k">Mapa de terrenos</td><td>Vista interna de disponibilidad sobre el plano</td></tr>
+      <tr><td class="k">Contratos</td><td>Condiciones de venta, documentos y estado</td></tr>
+      <tr><td class="k">Pagos</td><td>Calendario automático, registro de pagos y saldos</td></tr>
+      <tr><td class="k">Calendario</td><td>Qué se cobra hoy, esta semana y este mes</td></tr>
+      <tr><td class="k">Notificaciones</td><td>Recordatorios y avisos por correo</td></tr>
+      <tr><td class="k">Documentos</td><td>Archivos del cliente y del contrato, protegidos por permisos</td></tr>
+      <tr><td class="k">Reportes y auditoría</td><td>Cobranza, clientes, terrenos y registro de movimientos</td></tr>
+      <tr><td class="k">Portal del cliente</td><td>Consulta privada para cada comprador</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:24px;">Clientes y su expediente</h3>
+  <div class="mk">
+    <div class="cap"><b>Listado de clientes</b><span class="who">Administrador · Empleado</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/clientes</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a class="on" href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a><a href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span><span class="chip"><span class="av">OM</span> Orlando M.</span></div>
+          <div class="bd">
+            <div class="page-h"><div><h5>Clientes</h5><div class="sub">52 registrados · 9 con pagos vencidos</div></div><span class="btn">Nuevo cliente</span></div>
+            <div class="tabs"><span class="on">Todos</span><span>Al corriente</span><span>Con vencidos</span><span>Documentación pendiente</span><span>Liquidados</span></div>
+            <div class="panel"><div class="panel-b flush">
+              <table>
+                <thead><tr><th>Cliente</th><th>Contacto</th><th>Terrenos</th><th class="right">Saldo</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><b>Juan Pérez Ramírez</b></td><td class="n">667 123 4567</td><td class="n">1 · A-15</td><td class="right n">$125,000</td><td><span class="badge b-disp">Al corriente</span></td><td class="right"><span class="btn ghost">Abrir</span></td></tr>
+                  <tr><td><b>María López Quintero</b></td><td class="n">667 987 6543</td><td class="n">2 · B-02, B-03</td><td class="right n">$318,400</td><td><span class="badge b-disp">Al corriente</span></td><td class="right"><span class="btn ghost">Abrir</span></td></tr>
+                  <tr><td><b>Ramón Ávila Soto</b></td><td class="n">669 445 1122</td><td class="n">1 · A-08</td><td class="right n">$96,700</td><td><span class="badge b-vend">2 vencidos</span></td><td class="right"><span class="btn ghost">Abrir</span></td></tr>
+                  <tr><td><b>Sofía Rangel Ibarra</b></td><td class="n">667 220 8890</td><td class="n">1 · B-04</td><td class="right n">$390,000</td><td><span class="badge b-apar">Falta identificación</span></td><td class="right"><span class="btn ghost">Abrir</span></td></tr>
+                  <tr><td><b>Luis Bañuelos Cota</b></td><td class="n">669 331 7744</td><td class="n">1 · A-21</td><td class="right n">$0</td><td><span class="badge b-liqu">Liquidado</span></td><td class="right"><span class="btn ghost">Abrir</span></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk" style="margin-top:22px;">
+    <div class="cap"><b>Expediente del cliente</b><span class="who">Administrador · Empleado</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/clientes/juan-perez</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a class="on" href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a><a href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span><span class="chip"><span class="av">OM</span> Orlando M.</span></div>
+          <div class="bd">
+            <div class="page-h">
+              <div><div class="crumb">CLIENTES / EXPEDIENTE</div><h5>Juan Pérez Ramírez</h5>
+                <div class="sub">667 123 4567 · juan.perez@correo.com</div></div>
+              <div><span class="btn ghost">Enviar recordatorio</span> <span class="btn">Registrar pago</span></div>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><div class="lb">Terrenos</div><div class="vl">1</div></div>
+              <div class="kpi"><div class="lb">Contratos</div><div class="vl">1</div></div>
+              <div class="kpi"><div class="lb">Total pagado</div><div class="vl sm n">$175,000</div></div>
+              <div class="kpi"><div class="lb">Saldo pendiente</div><div class="vl sm n">$125,000</div></div>
+              <div class="kpi"><div class="lb">Vencidos</div><div class="vl">0</div></div>
+            </div>
+            <div class="tabs"><span class="on">Resumen</span><span>Terrenos</span><span>Contratos</span><span>Pagos</span><span>Documentos</span><span>Actividad</span></div>
+            <div class="cols">
+              <div class="panel">
+                <div class="panel-h"><h6>Terreno y contrato</h6></div>
+                <div class="panel-b flush">
+                  <table>
+                    <thead><tr><th>Lote</th><th>Desarrollo</th><th>Contrato</th><th class="right">Saldo</th><th>Estado</th></tr></thead>
+                    <tbody><tr><td class="n"><b>A-15</b></td><td>Los Pinos · E1 · Mz. A</td><td class="n">CT-2026-001</td><td class="right n">$125,000</td><td><span class="badge b-vend">Vendido</span></td></tr></tbody>
+                  </table>
+                </div>
+                <div class="panel-h" style="border-top:1px solid var(--line)"><h6>Últimos pagos</h6><a href="#">Ver todos</a></div>
+                <div class="panel-b flush">
+                  <table><tbody>
+                    <tr><td class="n">Pago 14</td><td class="n">25 ago 2026</td><td>Transferencia</td><td class="right n"><b>$10,416.67</b></td><td><span class="badge b-disp">Pagado</span></td></tr>
+                    <tr><td class="n">Pago 13</td><td class="n">12 jul 2026</td><td>Efectivo</td><td class="right n"><b>$10,416.67</b></td><td><span class="badge b-disp">Pagado</span></td></tr>
+                    <tr><td class="n">Pago 12</td><td class="n">10 jun 2026</td><td>Depósito</td><td class="right n"><b>$10,416.67</b></td><td><span class="badge b-disp">Pagado</span></td></tr>
+                  </tbody></table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-h"><h6>Actividad</h6></div>
+                <div class="panel-b">
+                  <div class="timeline">
+                    <div class="ev"><span class="d">25 DE AGOSTO · 10:35</span><br>Pago registrado: <b>$10,416.67</b><br><span class="dim">Registró: Carla G.</span></div>
+                    <div class="ev"><span class="d">22 DE AGOSTO · 09:00</span><br>Recordatorio enviado por correo</div>
+                    <div class="ev"><span class="d">15 DE AGOSTO · 17:12</span><br>Contrato actualizado</div>
+                    <div class="ev"><span class="d">12 DE ENERO · 12:40</span><br>Cliente registrado</div>
+                  </div>
+                </div>
+                <div class="panel-h" style="border-top:1px solid var(--line)"><h6>Documentos</h6><a href="#">Subir</a></div>
+                <div class="panel-b flush">
+                  <table><tbody>
+                    <tr><td>Contrato firmado.pdf</td><td class="right dim n">12 ene</td></tr>
+                    <tr><td>Identificación.jpg</td><td class="right dim n">12 ene</td></tr>
+                    <tr><td>Comprobante de domicilio.pdf</td><td class="right dim n">14 ene</td></tr>
+                  </tbody></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Todo lo del cliente en una sola pantalla: resumen, terrenos, pagos, documentos y qué ha pasado con él.</p>
+  </div>
+</section>
+
+<!-- ============ 8. MAPA ============ -->
+<section>
+  <div class="sec-head"><span class="snum">08</span><h2>Mapa interactivo de terrenos</h2></div>
+  <p>Un plano digital de sus desarrollos, de uso <strong>exclusivamente interno</strong>. Desde ahí se ve, de un vistazo, qué está disponible y qué no. Se toca un lote y aparece su ficha; desde la barra superior se dibuja el contorno de lotes nuevos.</p>
+
+  <div class="mk">
+    <div class="cap"><b>Mapa del desarrollo</b><span class="who">Uso interno</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/mapa</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a href="#">Clientes</a><a href="#">Terrenos</a><a class="on" href="#">Mapa</a><a href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar lote: A-15</div><span class="btn ghost">Los Pinos · Etapa 1 ▾</span><span class="spacer"></span><span class="chip"><span class="av">OM</span> Orlando M.</span></div>
+          <div class="mapwrap">
+            <div class="mapcanvas">
+              <div class="maptools"><span class="on">Seleccionar</span><span>Dibujar lote</span><span>Editar</span><span>Filtrar</span></div>
+              <svg viewBox="0 0 620 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Plano del desarrollo con lotes por estado">
+                <rect width="620" height="420" fill="#EDF1EF"/>
+                <path d="M0 60 H620 M0 220 H620 M0 380 H620 M70 0 V420 M560 0 V420" stroke="#DFE5E3" stroke-width="22" fill="none"/>
+                <text x="80" y="52" font-family="IBM Plex Mono, monospace" font-size="10" fill="#8A959D">AV. LOS PINOS</text>
+                <text x="80" y="212" font-family="IBM Plex Mono, monospace" font-size="10" fill="#8A959D">CALLE 2</text>
+                <text x="86" y="82" font-family="IBM Plex Mono, monospace" font-size="11" fill="#4A5259">MANZANA A</text>
+                <text x="86" y="242" font-family="IBM Plex Mono, monospace" font-size="11" fill="#4A5259">MANZANA B</text>
+                <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2">
+                  <rect x="86" y="92" width="86" height="102" fill="#0E7A55"/><text x="94" y="110" stroke="none">A-11</text>
+                  <rect x="178" y="92" width="86" height="102" fill="#0E7A55"/><text x="186" y="110" stroke="none">A-12</text>
+                  <rect x="270" y="92" width="86" height="102" fill="#C08207"/><text x="278" y="110" stroke="none">A-13</text>
+                  <rect x="362" y="92" width="86" height="102" fill="#C0392B"/><text x="370" y="110" stroke="none">A-15</text>
+                  <rect x="454" y="92" width="86" height="102" fill="#7A4FB5"/><text x="462" y="110" stroke="none">A-21</text>
+                  <rect x="86" y="252" width="86" height="102" fill="#2563A8"/><text x="94" y="270" stroke="none">B-01</text>
+                  <rect x="178" y="252" width="86" height="102" fill="#0E7A55"/><text x="186" y="270" stroke="none">B-02</text>
+                  <rect x="270" y="252" width="86" height="102" fill="#0E7A55"/><text x="278" y="270" stroke="none">B-03</text>
+                  <rect x="362" y="252" width="86" height="102" fill="#C08207"/><text x="370" y="270" stroke="none">B-04</text>
+                  <rect x="454" y="252" width="86" height="102" fill="#4A5259"/><text x="462" y="270" stroke="none">B-05</text>
+                </g>
+                <rect x="361" y="91" width="88" height="104" fill="none" stroke="#14181D" stroke-width="3"/>
+                <g fill="#FFFFFF" stroke="#14181D" stroke-width="2">
+                  <rect x="357" y="87" width="8" height="8"/><rect x="445" y="87" width="8" height="8"/>
+                  <rect x="357" y="191" width="8" height="8"/><rect x="445" y="191" width="8" height="8"/>
+                </g>
+              </svg>
+              <div class="maplegend">
+                <span><b style="background:#0E7A55"></b>Disponible</span>
+                <span><b style="background:#C08207"></b>Apartado</span>
+                <span><b style="background:#2563A8"></b>En proceso</span>
+                <span><b style="background:#C0392B"></b>Vendido</span>
+                <span><b style="background:#7A4FB5"></b>Liquidado</span>
+                <span><b style="background:#4A5259"></b>No disponible</span>
+              </div>
+            </div>
+            <aside class="mapside">
+              <div class="crumb">LOTE SELECCIONADO</div>
+              <div style="font-family:Archivo,sans-serif;font-weight:700;font-size:19px;margin:3px 0 4px;letter-spacing:-.02em;">Lote A-15</div>
+              <div class="n" style="font-size:10.5px;color:var(--muted);margin-bottom:8px;">120 m² · LOS PINOS · E1 · MZ. A</div>
+              <div style="margin-bottom:9px;"><span class="badge b-vend">Vendido</span></div>
+              <div class="summary" style="background:var(--paper-2);border-color:var(--line);">
+                <div class="row"><span>Cliente</span><b>Juan Pérez</b></div>
+                <div class="row"><span>Contrato</span><b>CT-2026-001</b></div>
+                <div class="row"><span>Precio</span><b>$300,000</b></div>
+                <div class="row"><span>Pagado</span><b>$175,000</b></div>
+                <div class="row total"><span>Saldo</span><b>$125,000</b></div>
+              </div>
+              <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+                <span class="btn block">Ver contrato</span>
+                <span class="btn ghost block">Ver cliente</span>
+                <span class="btn ghost block">Ver pagos</span>
+                <span class="btn ghost block">Editar lote</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px;">Estados del terreno</h3>
+  <p style="margin-bottom:10px;">Cada estado se distingue por color y por etiqueta, para que se entienda siempre, incluso impreso en blanco y negro.</p>
+  <p>
+    <span class="status"><span class="mark" style="background:var(--s-disp)">DIS</span>Disponible</span> &nbsp;
+    <span class="status"><span class="mark" style="background:var(--s-apar)">APA</span>Apartado</span> &nbsp;
+    <span class="status"><span class="mark" style="background:var(--s-proc)">PRO</span>En proceso</span> &nbsp;
+    <span class="status"><span class="mark" style="background:var(--s-vend)">VEN</span>Vendido</span> &nbsp;
+    <span class="status"><span class="mark" style="background:var(--s-liqu)">LIQ</span>Liquidado</span> &nbsp;
+    <span class="status"><span class="mark" style="background:var(--s-nodi)">N/D</span>No disponible</span>
+  </p>
+
+  <div class="mk" style="margin-top:20px;">
+    <div class="cap"><b>Inventario y ficha del lote</b><span class="who">Administrador · Empleado</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/terrenos/A-15</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a href="#">Clientes</a><a class="on" href="#">Terrenos</a><a href="#">Mapa</a><a href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span><span class="chip"><span class="av">OM</span> Orlando M.</span></div>
+          <div class="bd">
+            <div class="page-h">
+              <div><div class="crumb">TERRENOS / LOS PINOS / ETAPA 1 / MZ. A</div><h5>Lote A-15 <span class="badge b-vend">Vendido</span></h5></div>
+              <div><span class="btn ghost">Cambiar estado</span> <span class="btn">Editar lote</span></div>
+            </div>
+            <div class="cols wide-l">
+              <div class="panel">
+                <div class="panel-h"><h6>Datos del lote</h6></div>
+                <div class="panel-b flush">
+                  <table><tbody>
+                    <tr><td style="width:38%">Superficie</td><td class="n"><b>120 m²</b></td></tr>
+                    <tr><td>Precio de lista</td><td class="n"><b>$300,000</b></td></tr>
+                    <tr><td>Cliente asignado</td><td><b>Juan Pérez Ramírez</b></td></tr>
+                    <tr><td>Contrato</td><td class="n"><b>CT-2026-001</b></td></tr>
+                    <tr><td>Fecha de apartado</td><td class="n">08/01/2026</td></tr>
+                    <tr><td>Fecha de venta</td><td class="n">12/01/2026</td></tr>
+                    <tr><td>Coordenadas</td><td class="n dim">24.8091, -107.3940</td></tr>
+                  </tbody></table>
+                </div>
+                <div class="panel-h" style="border-top:1px solid var(--line)"><h6>Historial del lote</h6></div>
+                <div class="panel-b">
+                  <div class="timeline">
+                    <div class="ev"><span class="d">12 DE ENERO 2026</span><br>Estado cambiado a <b>Vendido</b> · CT-2026-001</div>
+                    <div class="ev"><span class="d">08 DE ENERO 2026</span><br>Estado cambiado a <b>Apartado</b> · Juan Pérez</div>
+                    <div class="ev"><span class="d">03 DE DICIEMBRE 2025</span><br>Precio actualizado: $285,000 → <b>$300,000</b></div>
+                  </div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-h"><h6>Ubicación</h6><a href="#">Abrir mapa</a></div>
+                <div class="panel-b" style="padding:0;">
+                  <svg viewBox="0 0 280 190" style="width:100%;display:block;" role="img" aria-label="Ubicación del lote dentro de la manzana">
+                    <rect width="280" height="190" fill="#EDF1EF"/>
+                    <path d="M0 36 H280 M0 162 H280 M28 0 V190" stroke="#DFE5E3" stroke-width="13" fill="none"/>
+                    <g stroke="#FFFFFF" stroke-width="1.5">
+                      <rect x="40" y="54" width="52" height="86" fill="#CBD5D1"/>
+                      <rect x="96" y="54" width="52" height="86" fill="#CBD5D1"/>
+                      <rect x="152" y="54" width="52" height="86" fill="#C0392B"/>
+                      <rect x="208" y="54" width="52" height="86" fill="#CBD5D1"/>
+                    </g>
+                    <rect x="151" y="53" width="54" height="88" fill="none" stroke="#14181D" stroke-width="2.5"/>
+                    <text x="160" y="102" font-family="IBM Plex Mono, monospace" font-size="11" fill="#FFFFFF">A-15</text>
+                  </svg>
+                </div>
+                <div class="panel-b" style="border-top:1px solid var(--line)">
+                  <div class="crumb">DOCUMENTOS DEL LOTE</div>
+                  <div class="rowlist" style="margin-top:7px;">
+                    <div><span>Plano del lote.pdf</span><span class="dim n">1.2 MB</span></div>
+                    <div><span>Deslinde.jpg</span><span class="dim n">840 KB</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p>El mapa se construye con tecnología <strong>gratuita y de código abierto</strong>. No se contratan servicios comerciales de mapas en esta primera versión.</p>
+  </div>
+</section>
+
+<!-- ============ 9. CONTRATOS ============ -->
+<section>
+  <div class="sec-head"><span class="snum">09</span><h2>Administración de contratos</h2></div>
+  <p>Cada contrato relaciona a un cliente con un terreno y define cómo se va a pagar. Al guardarlo, el sistema genera el calendario completo y calcula el saldo.</p>
+  <div class="mk">
+    <div class="cap"><b>Contrato</b><span class="who">Administrador · Empleado</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/contratos/CT-2026-001</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a><a class="on" href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span><span class="chip"><span class="av">OM</span> Orlando M.</span></div>
+          <div class="bd">
+            <div class="page-h">
+              <div><div class="crumb">CONTRATOS</div><h5>CT-2026-001 <span class="badge b-disp">Activo</span></h5>
+                <div class="sub">Juan Pérez Ramírez · Lote A-15 · Los Pinos, Etapa 1, Mz. A</div></div>
+              <div><span class="btn ghost">Documentos</span> <span class="btn">Registrar pago</span></div>
+            </div>
+            <div class="tabs"><span class="on">Condiciones</span><span>Calendario de pagos</span><span>Pagos registrados</span><span>Documentos</span><span>Historial</span></div>
+            <div class="cols even">
+              <div class="panel">
+                <div class="panel-h"><h6>Condiciones de venta</h6></div>
+                <div class="panel-b flush">
+                  <table><tbody>
+                    <tr><td style="width:46%">Precio total</td><td class="n"><b>$300,000.00</b></td></tr>
+                    <tr><td>Enganche</td><td class="n"><b>$50,000.00</b></td></tr>
+                    <tr><td>Saldo a financiar</td><td class="n"><b>$250,000.00</b></td></tr>
+                    <tr><td>Número de pagos</td><td class="n"><b>24</b></td></tr>
+                    <tr><td>Importe mensual</td><td class="n"><b>$10,416.67</b></td></tr>
+                    <tr><td>Día de pago</td><td class="n">10 de cada mes</td></tr>
+                    <tr><td>Inicio / Fin</td><td class="n">10/02/2026 — 10/01/2028</td></tr>
+                  </tbody></table>
+                </div>
+              </div>
+              <div>
+                <div class="panel" style="margin-bottom:11px;">
+                  <div class="panel-h"><h6>Avance del contrato</h6></div>
+                  <div class="panel-b">
+                    <div class="bar" style="margin-bottom:9px;"><i style="width:58%"></i></div>
+                    <div class="summary">
+                      <div class="row"><span>Pagos cubiertos</span><b>14 de 24</b></div>
+                      <div class="row"><span>Total pagado</span><b>$175,000.00</b></div>
+                      <div class="row"><span>Pagos vencidos</span><b>0</b></div>
+                      <div class="row total"><span>Saldo pendiente</span><b>$125,000.00</b></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="panel-h"><h6>Documentos del contrato</h6><a href="#">Subir</a></div>
+                  <div class="panel-b flush">
+                    <table><tbody>
+                      <tr><td>Contrato firmado.pdf</td><td class="right"><span class="badge b-disp">Firmado</span></td></tr>
+                      <tr><td>Identificación.jpg</td><td class="right"><span class="badge b-disp">Validado</span></td></tr>
+                      <tr><td>Comprobante de domicilio.pdf</td><td class="right"><span class="badge b-disp">Validado</span></td></tr>
+                      <tr><td>Plano del lote A-15.pdf</td><td class="right"><span class="badge b-nodi">Informativo</span></td></tr>
+                    </tbody></table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:14px;">Los estados del contrato son: borrador, pendiente de firma, activo, liquidado, cancelado y vencido. Los documentos quedan protegidos y solo los ve quien tiene permiso.</p>
+</section>
+
+<!-- ============ 10. PAGOS ============ -->
+<section>
+  <div class="sec-head"><span class="snum">10</span><h2>Control de pagos</h2></div>
+  <p>Es el corazón del sistema. El calendario se crea solo a partir del contrato y el saldo se actualiza con cada pago registrado.</p>
+
+  <div class="mk">
+    <div class="cap"><b>Calendario de pagos del contrato</b><span class="who">Administrador · Empleado</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/contratos/CT-2026-001/calendario</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a><a class="on" href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span><span class="chip"><span class="av">OM</span> Orlando M.</span></div>
+          <div class="bd">
+            <div class="page-h"><div><h5>Calendario de pagos</h5><div class="sub">CT-2026-001 · Juan Pérez · 24 pagos de $10,416.67</div></div><span class="btn">Registrar pago</span></div>
+            <div class="cols wide-l">
+              <div class="panel"><div class="panel-b flush">
+                <table>
+                  <thead><tr><th>#</th><th>Programado</th><th class="right">Importe</th><th>Pagado el</th><th>Método</th><th>Comprobante</th><th>Estado</th></tr></thead>
+                  <tbody>
+                    <tr><td class="n">12</td><td class="n">10 jun 2026</td><td class="right n">$10,416.67</td><td class="n">10 jun</td><td>Depósito</td><td style="color:var(--accent)">Ver</td><td><span class="badge b-disp">Pagado</span></td></tr>
+                    <tr><td class="n">13</td><td class="n">10 jul 2026</td><td class="right n">$10,416.67</td><td class="n">12 jul</td><td>Efectivo</td><td style="color:var(--accent)">Ver</td><td><span class="badge b-disp">Pagado</span></td></tr>
+                    <tr><td class="n">14</td><td class="n">10 ago 2026</td><td class="right n">$10,416.67</td><td class="n">25 ago</td><td>Transferencia</td><td style="color:var(--accent)">Ver</td><td><span class="badge b-disp">Pagado</span></td></tr>
+                    <tr style="background:var(--accent-soft)"><td class="n">15</td><td class="n"><b>10 sep 2026</b></td><td class="right n">$10,416.67</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td><td><span class="badge b-apar">Próximo</span></td></tr>
+                    <tr><td class="n">16</td><td class="n">10 oct 2026</td><td class="right n">$10,416.67</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td><td><span class="badge b-nodi">Pendiente</span></td></tr>
+                    <tr><td class="n">17</td><td class="n">10 nov 2026</td><td class="right n">$10,416.67</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td><td><span class="badge b-nodi">Pendiente</span></td></tr>
+                  </tbody>
+                </table>
+              </div></div>
+              <div class="panel">
+                <div class="panel-h"><h6>Resumen</h6></div>
+                <div class="panel-b">
+                  <div class="summary">
+                    <div class="row"><span>Pagos cubiertos</span><b>14 / 24</b></div>
+                    <div class="row"><span>Pagado</span><b>$175,000.00</b></div>
+                    <div class="row"><span>Vencido</span><b>$0.00</b></div>
+                    <div class="row total"><span>Saldo</span><b>$125,000.00</b></div>
+                  </div>
+                  <p style="margin:10px 0 0;font-size:11.5px;">Próximo pago:<br>
+                    <b style="font-family:Archivo,sans-serif;font-size:16px;">$10,416.67</b><br>
+                    <span class="n dim" style="font-size:10.5px;">10 DE SEPTIEMBRE 2026</span></p>
+                  <span class="btn block" style="margin-top:8px;">Registrar este pago</span>
+                  <span class="btn ghost block" style="margin-top:6px;">Enviar recordatorio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mk" style="margin-top:22px;">
+    <div class="cap"><b>Registro de un pago</b><span class="who">Administrador · Empleado</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/pagos/nuevo</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a><a href="#">Contratos</a><a class="on" href="#">Pagos</a><a href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span><span class="chip"><span class="av">CG</span> Carla G.</span></div>
+          <div class="bd">
+            <div class="page-h"><div><h5>Registrar pago</h5><div class="sub">Varios campos se llenan solos al elegir el contrato</div></div></div>
+            <div class="cols">
+              <div class="panel"><div class="panel-b">
+                <div class="field"><label>Cliente</label><div class="inp sel">Juan Pérez Ramírez</div></div>
+                <div class="field"><label>Contrato</label><div class="inp sel">CT-2026-001 · Lote A-15</div></div>
+                <div class="field"><label>Concepto</label><div class="inp sel">Pago 15 de 24 · vence 10 sep 2026</div></div>
+                <div class="field-row">
+                  <div class="field"><label>Monto</label><div class="inp n">$10,416.67</div></div>
+                  <div class="field"><label>Fecha de pago</label><div class="inp n">25/08/2026</div></div>
+                </div>
+                <div class="field-row">
+                  <div class="field"><label>Método</label><div class="inp sel">Transferencia</div></div>
+                  <div class="field"><label>Referencia</label><div class="inp ph">Folio bancario</div></div>
+                </div>
+                <div class="field"><label>Comprobante</label><div class="drop">Arrastra el comprobante o toma una foto</div></div>
+                <div style="display:flex;gap:7px;margin-top:11px;"><span class="btn">Guardar pago</span><span class="btn ghost">Cancelar</span></div>
+              </div></div>
+              <div>
+                <div class="panel" style="margin-bottom:11px;">
+                  <div class="panel-h"><h6>Así queda el contrato</h6></div>
+                  <div class="panel-b">
+                    <div class="summary">
+                      <div class="row"><span>Saldo actual</span><b>$125,000.00</b></div>
+                      <div class="row"><span>Este pago</span><b>− $10,416.67</b></div>
+                      <div class="row total"><span>Saldo después</span><b>$114,583.33</b></div>
+                    </div>
+                    <p style="font-size:11.5px;margin:8px 0 0;color:var(--muted)">Siguiente pago: 10 de octubre de 2026</p>
+                  </div>
+                </div>
+                <div class="panel"><div class="panel-b" style="font-size:11.5px;">
+                  <b>Al guardar:</b>
+                  <ul style="margin:5px 0 0;padding-left:16px;font-size:11.5px;">
+                    <li>Se actualiza el saldo del contrato</li>
+                    <li>Se envía comprobante por correo al cliente</li>
+                    <li>Se registra en auditoría con el usuario que lo capturó</li>
+                  </ul>
+                </div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Métodos de pago: efectivo, transferencia, depósito, tarjeta u otro. Siempre se puede adjuntar el comprobante.</p>
+  </div>
+</section>
+
+<!-- ============ 11. CALENDARIO ============ -->
+<section>
+  <div class="sec-head"><span class="snum">11</span><h2>Calendario</h2></div>
+  <p>Todos los pagos del negocio por fecha. Sirve para planear la semana: qué se cobra, qué se venció y a quién hay que buscar.</p>
+  <div class="mk">
+    <div class="cap"><b>Calendario general de cobranza</b><span class="who">Administrador · Empleado</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/calendario</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a><a href="#">Contratos</a><a href="#">Pagos</a><a class="on" href="#">Calendario</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span><span class="chip"><span class="av">OM</span> Orlando M.</span></div>
+          <div class="bd">
+            <div class="page-h"><div><h5>Septiembre 2026</h5><div class="sub">$248,900 por cobrar este mes · $63,500 vencido</div></div>
+              <div><span class="btn ghost">Mes</span> <span class="btn ghost">Semana</span> <span class="btn ghost">Día</span> <span class="btn ghost">Lista</span></div></div>
+            <div class="cols wide-l">
+              <div class="panel"><div class="panel-b" style="padding:0;">
+                <div class="cal">
+                  <div class="dh">Lun</div><div class="dh">Mar</div><div class="dh">Mié</div><div class="dh">Jue</div><div class="dh">Vie</div><div class="dh">Sáb</div><div class="dh">Dom</div>
+                  <div class="dy off"><span class="d">31</span></div>
+                  <div class="dy"><span class="d">1</span><span class="cev ev-due">2 vencidos</span></div>
+                  <div class="dy"><span class="d">2</span></div>
+                  <div class="dy"><span class="d">3</span><span class="cev ev-next">M. López</span></div>
+                  <div class="dy"><span class="d">4</span></div>
+                  <div class="dy"><span class="d">5</span><span class="cev ev-next">3 pagos</span></div>
+                  <div class="dy off"><span class="d">6</span></div>
+                  <div class="dy"><span class="d">7</span></div>
+                  <div class="dy"><span class="d">8</span><span class="cev ev-paid">H. Salas</span></div>
+                  <div class="dy"><span class="d">9</span></div>
+                  <div class="dy today"><span class="d">10</span><span class="cev ev-next">J. Pérez</span><span class="cev ev-next">5 más</span></div>
+                  <div class="dy"><span class="d">11</span></div>
+                  <div class="dy"><span class="d">12</span></div>
+                  <div class="dy off"><span class="d">13</span></div>
+                  <div class="dy"><span class="d">14</span><span class="cev ev-due">R. Ávila</span></div>
+                  <div class="dy"><span class="d">15</span><span class="cev ev-next">2 pagos</span></div>
+                  <div class="dy"><span class="d">16</span></div>
+                  <div class="dy"><span class="d">17</span></div>
+                  <div class="dy"><span class="d">18</span><span class="cev ev-next">S. Rangel</span></div>
+                  <div class="dy"><span class="d">19</span></div>
+                  <div class="dy off"><span class="d">20</span></div>
+                  <div class="dy"><span class="d">21</span></div>
+                  <div class="dy"><span class="d">22</span><span class="cev ev-next">4 pagos</span></div>
+                  <div class="dy"><span class="d">23</span></div>
+                  <div class="dy"><span class="d">24</span></div>
+                  <div class="dy"><span class="d">25</span><span class="cev ev-next">L. Bañuelos</span></div>
+                  <div class="dy"><span class="d">26</span></div>
+                  <div class="dy off"><span class="d">27</span></div>
+                  <div class="dy"><span class="d">28</span></div>
+                  <div class="dy"><span class="d">29</span><span class="cev ev-next">2 pagos</span></div>
+                  <div class="dy"><span class="d">30</span></div>
+                  <div class="dy off"><span class="d">1</span></div>
+                  <div class="dy off"><span class="d">2</span></div>
+                  <div class="dy off"><span class="d">3</span></div>
+                </div>
+              </div></div>
+              <div class="panel">
+                <div class="panel-h"><h6>Jueves 10 de septiembre</h6></div>
+                <div class="panel-b flush">
+                  <table><tbody>
+                    <tr><td><b>Juan Pérez</b><br><span class="dim n">CT-2026-001</span></td><td class="right n"><b>$10,416</b><br><span class="badge b-apar">Próximo</span></td></tr>
+                    <tr><td><b>María López</b><br><span class="dim n">CT-2026-014</span></td><td class="right n"><b>$7,500</b><br><span class="badge b-apar">Próximo</span></td></tr>
+                    <tr><td><b>Hugo Salas</b><br><span class="dim n">CT-2026-022</span></td><td class="right n"><b>$4,200</b><br><span class="badge b-apar">Próximo</span></td></tr>
+                    <tr><td><b>Ana Cárdenas</b><br><span class="dim n">CT-2026-018</span></td><td class="right n"><b>$6,800</b><br><span class="badge b-apar">Próximo</span></td></tr>
+                  </tbody></table>
+                </div>
+                <div class="panel-b" style="border-top:1px solid var(--line)"><span class="btn block">Enviar recordatorios del día</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">En computadora se muestra por mes, semana o día. En teléfono se muestra como lista, más cómoda mientras se cobra.</p>
+  </div>
+</section>
+
+<!-- ============ 12. NOTIFICACIONES ============ -->
+<section>
+  <div class="sec-head"><span class="snum">12</span><h2>Notificaciones</h2></div>
+  <p>La plataforma envía correos automáticos para que el seguimiento no dependa de acordarse.</p>
+  <div class="mk">
+    <div class="cap"><b>Notificaciones por correo</b><span class="who">Administrador</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/notificaciones</span></div>
+      <div class="app">
+        <aside class="side">
+          <div class="logo"><b>Terrenos</b><span>Administración</span></div>
+          <nav class="nav"><a href="#">Inicio</a><a href="#">Clientes</a><a href="#">Terrenos</a><a href="#">Mapa</a><a href="#">Contratos</a><a href="#">Pagos</a><a href="#">Calendario</a>
+            <span class="grp">Administración</span><a href="#">Empleados</a><a class="on" href="#">Notificaciones</a><a href="#">Reportes</a></nav>
+        </aside>
+        <div class="main">
+          <div class="top"><div class="search">Buscar cliente, contrato, lote…</div><span class="spacer"></span><span class="chip"><span class="av">OM</span> Orlando M.</span></div>
+          <div class="bd">
+            <div class="page-h"><div><h5>Notificaciones por correo</h5><div class="sub">128 correos enviados este mes</div></div><span class="btn ghost">Editar plantillas</span></div>
+            <div class="cols even">
+              <div class="panel">
+                <div class="panel-h"><h6>Avisos automáticos</h6></div>
+                <div class="panel-b flush">
+                  <table>
+                    <thead><tr><th>Evento</th><th>Plantilla</th><th class="right">Estado</th></tr></thead>
+                    <tbody>
+                      <tr><td><b>7 días antes del pago</b></td><td class="dim">Recordatorio anticipado</td><td class="right"><span class="badge b-disp">Activo</span></td></tr>
+                      <tr><td><b>3 días antes del pago</b></td><td class="dim">Segundo recordatorio</td><td class="right"><span class="badge b-disp">Activo</span></td></tr>
+                      <tr><td><b>El día del pago</b></td><td class="dim">Vence hoy</td><td class="right"><span class="badge b-disp">Activo</span></td></tr>
+                      <tr><td><b>Pago vencido</b></td><td class="dim">Aviso de atraso</td><td class="right"><span class="badge b-disp">Activo</span></td></tr>
+                      <tr><td><b>Pago recibido</b></td><td class="dim">Comprobante y saldo</td><td class="right"><span class="badge b-disp">Activo</span></td></tr>
+                      <tr><td><b>Contrato creado</b></td><td class="dim">Bienvenida</td><td class="right"><span class="badge b-disp">Activo</span></td></tr>
+                      <tr><td><b>Contrato liquidado</b></td><td class="dim">Felicitación y cierre</td><td class="right"><span class="badge b-disp">Activo</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-h"><h6>Enviados recientemente</h6><a href="#">Ver todo</a></div>
+                <div class="panel-b flush">
+                  <table>
+                    <thead><tr><th>Cliente</th><th>Aviso</th><th>Fecha</th><th class="right">Estado</th></tr></thead>
+                    <tbody>
+                      <tr><td>Juan Pérez</td><td>Pago recibido</td><td class="n">25 ago 10:36</td><td class="right"><span class="badge b-disp">Entregado</span></td></tr>
+                      <tr><td>Ramón Ávila</td><td>Pago vencido</td><td class="n">25 ago 08:00</td><td class="right"><span class="badge b-disp">Entregado</span></td></tr>
+                      <tr><td>María López</td><td>7 días antes</td><td class="n">24 ago 08:00</td><td class="right"><span class="badge b-disp">Entregado</span></td></tr>
+                      <tr><td>Hugo Salas</td><td>Contrato creado</td><td class="n">23 ago 16:20</td><td class="right"><span class="badge b-apar">Sin abrir</span></td></tr>
+                      <tr><td>Sofía Rangel</td><td>3 días antes</td><td class="n">22 ago 08:00</td><td class="right"><span class="badge b-vend">Correo inválido</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Cuando un correo no se puede entregar, el cliente queda marcado en su expediente para corregir el dato. Un aviso que no llega no sirve de nada.</p>
+  </div>
+</section>
+
+<!-- ============ 13. PORTAL DEL CLIENTE ============ -->
+<section>
+  <div class="sec-head"><span class="snum">13</span><h2>Portal del cliente</h2></div>
+  <p>La pantalla más simple del sistema. Pensada para alguien que entra dos minutos desde su teléfono: qué debe, cuándo lo debe y qué terreno tiene.</p>
+  <div class="mk">
+    <div class="cap"><b>Portal del cliente</b><span class="who">Cliente</span></div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">plataforma.terrenos.mx/mi-cuenta</span></div>
+      <div class="main">
+        <div class="top">
+          <b style="font-family:Archivo,sans-serif;font-size:13px;">Terrenos</b><span class="spacer"></span>
+          <span style="font-size:11.5px;color:var(--ink-2)">Mis pagos</span>
+          <span style="font-size:11.5px;color:var(--ink-2)">Mi contrato</span>
+          <span style="font-size:11.5px;color:var(--ink-2)">Documentos</span>
+          <span class="chip"><span class="av">JP</span> Juan Pérez</span>
+        </div>
+        <div class="bd">
+          <div style="font-family:Archivo,sans-serif;font-weight:700;font-size:21px;margin-bottom:11px;letter-spacing:-.02em;">Hola, Juan</div>
+          <div class="cols" style="align-items:start;">
+            <div>
+              <div class="hero-pay" style="margin-bottom:11px;">
+                <div class="lb">Su próximo pago</div>
+                <div class="amt">$10,416.67</div>
+                <div class="dt">Jueves 10 de septiembre de 2026 · faltan 16 días</div>
+              </div>
+              <div class="panel">
+                <div class="panel-h"><h6>Sus últimos pagos</h6><a href="#">Ver historial</a></div>
+                <div class="panel-b flush">
+                  <table>
+                    <thead><tr><th>Pago</th><th>Fecha</th><th>Método</th><th class="right">Importe</th><th></th></tr></thead>
+                    <tbody>
+                      <tr><td class="n">14 de 24</td><td class="n">25 ago 2026</td><td>Transferencia</td><td class="right n"><b>$10,416.67</b></td><td class="right" style="color:var(--accent)">Comprobante</td></tr>
+                      <tr><td class="n">13 de 24</td><td class="n">12 jul 2026</td><td>Efectivo</td><td class="right n"><b>$10,416.67</b></td><td class="right" style="color:var(--accent)">Comprobante</td></tr>
+                      <tr><td class="n">12 de 24</td><td class="n">10 jun 2026</td><td>Depósito</td><td class="right n"><b>$10,416.67</b></td><td class="right" style="color:var(--accent)">Comprobante</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="panel" style="margin-bottom:11px;">
+                <div class="panel-h"><h6>Saldo pendiente</h6></div>
+                <div class="panel-b">
+                  <div style="font-family:Archivo,sans-serif;font-weight:700;font-size:24px;letter-spacing:-.02em;">$125,000</div>
+                  <div class="bar" style="margin:8px 0 7px;"><i style="width:58%"></i></div>
+                  <p style="font-size:11.5px;margin:0;">Ha cubierto 14 de 24 pagos.</p>
+                </div>
+              </div>
+              <div class="panel" style="margin-bottom:11px;">
+                <div class="panel-h"><h6>Mi terreno</h6></div>
+                <div class="panel-b">
+                  <b style="font-family:Archivo,sans-serif;font-size:14px;">Lote A-15</b><br>
+                  <span class="n dim" style="font-size:10.5px;">120 M² · LOS PINOS · ETAPA 1 · MZ. A</span>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-h"><h6>Mi contrato</h6></div>
+                <div class="panel-b">
+                  <p class="n" style="margin:0 0 8px;font-size:11.5px;"><b>CT-2026-001</b> · Activo</p>
+                  <span class="btn ghost block">Ver contrato</span>
+                  <span class="btn ghost block" style="margin-top:6px;">Mis documentos</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">El cliente no ve el mapa general ni información de otros clientes. Menos llamadas para preguntar lo mismo y una imagen más formal frente al comprador.</p>
+  </div>
+</section>
+
+<!-- ============ 14. EXPERIENCIA MÓVIL ============ -->
+<section>
+  <div class="sec-head"><span class="snum">14</span><h2>Experiencia móvil</h2></div>
+  <p>La plataforma se diseña para teléfono, tablet y computadora <strong>al mismo tiempo</strong>, no primero para escritorio y después adaptada.</p>
+
+  <div class="mk">
+    <div class="phones">
+      <div>
+        <div class="phone">
+          <div class="ph-top"><span>9:41</span><span>▮▮▮</span></div>
+          <div class="ph-h"><b>Mi cuenta</b><span class="av">JP</span></div>
+          <div class="ph-body">
+            <div class="hero-pay"><div class="lb">Próximo pago</div><div class="amt">$10,416</div><div class="dt">10 de septiembre</div></div>
+            <div class="mini"><div class="lb">Saldo pendiente</div><div class="vl big">$125,000</div>
+              <div class="bar" style="margin-top:7px;"><i style="width:58%"></i></div>
+              <div class="dim" style="font-size:10.5px;margin-top:5px;">14 de 24 pagos cubiertos</div></div>
+            <div class="mini"><div class="lb">Mi terreno</div><div class="vl">Lote A-15 · 120 m²</div>
+              <div class="n dim" style="font-size:9.5px;margin-top:2px;">LOS PINOS · E1 · MZ. A</div></div>
+            <div class="rowlist">
+              <div><span>Ver mis pagos</span><span class="dim">›</span></div>
+              <div><span>Ver mi contrato</span><span class="dim">›</span></div>
+              <div><span>Mis documentos</span><span class="dim">›</span></div>
+              <div><span>Avisos</span><span style="color:var(--accent);font-weight:600;">2 ›</span></div>
+            </div>
+          </div>
+          <div class="ph-nav"><i class="on">Inicio</i><i>Pagos</i><i>Contrato</i><i>Avisos</i></div>
+        </div>
+        <p class="phcap">Portal del cliente</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="ph-top"><span>9:41</span><span>▮▮▮</span></div>
+          <div class="ph-h"><b>Cobranza de hoy</b><span class="n dim" style="font-size:9.5px;">10 SEP</span></div>
+          <div class="ph-body">
+            <div class="mini" style="margin-top:0;"><div class="lb">Por cobrar hoy</div><div class="vl big">$28,916</div>
+              <div class="dim" style="font-size:10.5px;margin-top:3px;">4 clientes · 2 vencidos aparte</div></div>
+            <div class="mini">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><b>Juan Pérez</b><div class="n dim" style="font-size:9.5px;">CT-2026-001 · A-15</div></div>
+                <div style="text-align:right"><b class="n">$10,416</b><br><span class="badge b-apar">Próximo</span></div>
+              </div>
+              <span class="btn block" style="margin-top:8px;">Registrar pago</span>
+            </div>
+            <div class="mini">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><b>Ramón Ávila</b><div class="n dim" style="font-size:9.5px;">CT-2025-092 · A-08</div></div>
+                <div style="text-align:right"><b class="n">$6,200</b><br><span class="badge b-vend">Vencido</span></div>
+              </div>
+              <span class="btn block" style="margin-top:8px;">Registrar pago</span>
+            </div>
+            <div class="mini">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><b>María López</b><div class="n dim" style="font-size:9.5px;">CT-2026-014 · B-02</div></div>
+                <div style="text-align:right"><b class="n">$7,500</b><br><span class="badge b-apar">Próximo</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="ph-nav"><i>Inicio</i><i>Clientes</i><i class="on">Cobranza</i><i>Mapa</i></div>
+        </div>
+        <p class="phcap">Empleado · lista en vez de tabla</p>
+      </div>
+
+      <div>
+        <div class="phone">
+          <div class="ph-top"><span>9:41</span><span>▮▮▮</span></div>
+          <div class="ph-h"><b>Mapa</b><span class="n dim" style="font-size:9.5px;">LOS PINOS · E1</span></div>
+          <div class="ph-body" style="padding:0;position:relative;background:#EDF1EF;">
+            <svg viewBox="0 0 300 400" style="width:100%;display:block;" role="img" aria-label="Mapa en teléfono con el lote A-15 seleccionado">
+              <rect width="300" height="400" fill="#EDF1EF"/>
+              <path d="M0 40 H300 M0 210 H300 M40 0 V400" stroke="#DFE5E3" stroke-width="16" fill="none"/>
+              <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#FFF" stroke="#FFF" stroke-width="1.4">
+                <rect x="52" y="56" width="72" height="86" fill="#0E7A55"/><text x="60" y="74" stroke="none">A-11</text>
+                <rect x="130" y="56" width="72" height="86" fill="#C08207"/><text x="138" y="74" stroke="none">A-13</text>
+                <rect x="208" y="56" width="72" height="86" fill="#C0392B"/><text x="216" y="74" stroke="none">A-15</text>
+                <rect x="52" y="226" width="72" height="86" fill="#0E7A55"/><text x="60" y="244" stroke="none">B-02</text>
+                <rect x="130" y="226" width="72" height="86" fill="#2563A8"/><text x="138" y="244" stroke="none">B-01</text>
+                <rect x="208" y="226" width="72" height="86" fill="#7A4FB5"/><text x="216" y="244" stroke="none">B-05</text>
+              </g>
+              <rect x="207" y="55" width="74" height="88" fill="none" stroke="#14181D" stroke-width="3"/>
+            </svg>
+            <div class="sheet-up">
+              <div class="grabber"></div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <b style="font-family:Archivo,sans-serif;font-size:15px;">Lote A-15</b>
+                <span class="badge b-vend">Vendido</span>
+              </div>
+              <div class="n dim" style="font-size:9.5px;margin:2px 0 7px;">120 M² · JUAN PÉREZ · CT-2026-001</div>
+              <div class="summary" style="padding:7px 9px;"><div class="row"><span>Saldo</span><b>$125,000</b></div></div>
+              <span class="btn block" style="margin-top:7px;">Ver contrato</span>
+            </div>
+          </div>
+          <div class="ph-nav"><i>Inicio</i><i>Clientes</i><i>Cobranza</i><i class="on">Mapa</i></div>
+        </div>
+        <p class="phcap">Mapa con panel inferior</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards" style="margin-top:20px;">
+    <div class="card"><h4>Tablas que se vuelven tarjetas</h4><p>En pantallas chicas la información se acomoda en listas legibles, sin desplazamiento lateral.</p></div>
+    <div class="card"><h4>Mapa táctil</h4><p>Seleccionar un lote con el dedo, sin necesidad de acercar la imagen de más.</p></div>
+    <div class="card"><h4>Botones grandes</h4><p>Controles cómodos y formularios cortos, pensados para capturar en campo.</p></div>
+  </div>
+  <p>Queda preparada para funcionar como <strong>PWA</strong>: más adelante podrá agregarse a la pantalla de inicio del teléfono y usarse como si fuera una aplicación. No se desarrolla aplicación nativa de Android o iOS en esta etapa.</p>
+</section>
+
+<!-- ============ 15. SEGURIDAD ============ -->
+<section>
+  <div class="sec-head"><span class="snum">15</span><h2>Seguridad</h2></div>
+  <div class="cards">
+    <div class="card"><h4>Accesos</h4><p>Usuario y contraseña, recuperación de contraseña, control de sesiones y roles definidos.</p></div>
+    <div class="card"><h4>Permisos</h4><p>Cada empleado ve y hace únicamente lo que usted le autoriza. Los documentos también están protegidos.</p></div>
+    <div class="card"><h4>Auditoría</h4><p>Se registra quién modificó contratos, precios, saldos, pagos, terrenos y permisos, con fecha y hora.</p></div>
+  </div>
+  <p>Las operaciones sensibles —modificar saldos, cancelar pagos, cambiar precios o contratos— no se ejecutan desde el navegador: pasan por el servidor, que valida cada movimiento antes de guardarlo. Se contemplan respaldos periódicos y registros de actividad.</p>
+</section>
+
+<!-- ============ 16. TECNOLOGÍA ============ -->
+<section>
+  <div class="sec-head"><span class="snum">16</span><h2>Tecnología</h2></div>
+  <p>Herramientas modernas, de amplio uso y sin licencias costosas, para mantener bajo el costo de operación.</p>
+  <table>
+    <thead><tr><th>Componente</th><th>Herramienta</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Aplicación web</td><td>Angular</td></tr>
+      <tr><td class="k">Servidor y reglas del negocio</td><td>Node.js (API REST)</td></tr>
+      <tr><td class="k">Base de datos</td><td>Supabase PostgreSQL</td></tr>
+      <tr><td class="k">Accesos y documentos</td><td>Supabase Auth y Storage</td></tr>
+      <tr><td class="k">Mapa</td><td>Leaflet + OpenStreetMap + GeoJSON (código abierto)</td></tr>
+      <tr><td class="k">Hospedaje</td><td>Plataforma en la nube compatible con Angular y Node.js</td></tr>
+    </tbody>
+  </table>
+  <p>La arquitectura queda preparada para crecer más adelante, incluso hacia un esquema con varias empresas o varios desarrollos.</p>
+</section>
+
+<!-- ============ 17. ALCANCE ============ -->
+<section>
+  <div class="sec-head"><span class="snum">17</span><h2>Alcance del proyecto</h2></div>
+  <p>Primera versión funcional de la plataforma, con todo lo necesario para operar:</p>
+  <div class="cards">
+    <div class="card"><h4>Usuarios</h4><p>Administrador, empleado y cliente, con permisos configurables.</p></div>
+    <div class="card"><h4>Clientes</h4><p>Registro, edición, expediente digital y consulta.</p></div>
+    <div class="card"><h4>Terrenos</h4><p>Desarrollos, etapas, manzanas, lotes, estados y asignación.</p></div>
+    <div class="card"><h4>Mapa interno</h4><p>Visualización, dibujo de polígonos, búsqueda, filtros y consulta.</p></div>
+    <div class="card"><h4>Contratos</h4><p>Registro, estados, consulta y documentos.</p></div>
+    <div class="card"><h4>Pagos</h4><p>Calendario automático, registro, historial, saldos y vencidos.</p></div>
+    <div class="card"><h4>Calendario</h4><p>Pagos y fechas importantes, en escritorio y móvil.</p></div>
+    <div class="card"><h4>Notificaciones</h4><p>Correos automáticos y recordatorios con plantillas.</p></div>
+    <div class="card"><h4>Portal del cliente</h4><p>Terrenos, contrato, pagos, saldo, documentos y avisos.</p></div>
+    <div class="card"><h4>Administración</h4><p>Usuarios, permisos, reportes básicos y auditoría.</p></div>
+  </div>
+  <p style="margin-top:14px;"><strong>No incluido en esta primera versión:</strong> pagos en línea, facturación electrónica, firma electrónica, aplicación móvil nativa, importación de AutoCAD o archivos GIS y herramientas de topografía profesional.</p>
+  <p><strong>Tiempo de desarrollo:</strong> <span class="tbd">Por definir</span></p>
+</section>
+
+<!-- ============ 18. INVERSIÓN INICIAL ============ -->
+<section>
+  <div class="sec-head"><span class="snum">18</span><h2>Inversión inicial</h2></div>
+  <div class="price">
+    <div>
+      <p class="eyebrow">Desarrollo de la plataforma</p>
+      <p class="amount">$23,000 <span>MXN</span></p>
+      <p class="note">Pago único, dividido en dos exhibiciones.</p>
+    </div>
+    <div>
+      <p class="eyebrow">Qué cubre</p>
+      <p style="margin:6px 0 0;font-size:15px;">Todo el alcance descrito en la sección anterior: diseño, desarrollo, base de datos, mapa interno, portal del cliente, notificaciones y puesta en marcha del sistema.</p>
+    </div>
+  </div>
+
+  <h3>Forma de pago</h3>
+  <div class="pay-split">
+    <div class="pay-step">
+      <div class="when">Pago inicial · al arrancar</div>
+      <div class="amt">$11,500 MXN</div>
+      <p>Se firma el acuerdo y comienza el desarrollo: diseño de pantallas, base de datos y construcción del sistema.</p>
+    </div>
+    <div class="pay-step">
+      <div class="when">Pago final · a la entrega</div>
+      <div class="amt">$11,500 MXN</div>
+      <p>Se liquida cuando la plataforma está instalada, funcionando y entregada para su uso.</p>
+    </div>
+  </div>
+  <p>No hay más cobros por el desarrollo. Cualquier función fuera del alcance descrito se cotiza aparte y solo se realiza con su autorización.</p>
+
+  <div class="callout">
+    <p>Vale la pena verlo como una <strong>inversión en el control del negocio</strong>, no como un gasto de programación: centraliza la información, ordena el inventario de terrenos, administra contratos, controla los pagos, automatiza los recordatorios, reduce el trabajo manual y los errores, y deja la información disponible desde cualquier dispositivo.</p>
+  </div>
+</section>
+
+<!-- ============ 19. COSTO MENSUAL ============ -->
+<section>
+  <div class="sec-head"><span class="snum">19</span><h2>Costo mensual</h2></div>
+  <div class="price">
+    <div>
+      <p class="eyebrow">Operación de la plataforma</p>
+      <p class="amount">$300 <span>MXN / mes</span></p>
+      <p class="note">Pago mensual mientras el sistema esté en operación.</p>
+    </div>
+    <div>
+      <p class="eyebrow">Para qué es</p>
+      <p style="margin:6px 0 0;font-size:15px;">Para el <strong>servidor</strong>, el <strong>dominio</strong> y la <strong>base de datos</strong>: los tres servicios que mantienen el sistema funcionando <strong>las 24 horas, los 7 días de la semana</strong>.</p>
+    </div>
+  </div>
+
+  <h3>Qué es cada cosa, en palabras simples</h3>
+  <table>
+    <thead><tr><th>Concepto</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Servidor</td><td>Es la computadora en internet donde vive la plataforma. Está encendida todo el tiempo para que usted, su equipo o un cliente puedan entrar a cualquier hora, desde cualquier lugar.</td></tr>
+      <tr><td class="k">Dominio</td><td>Es la dirección web del sistema, la que se escribe en el navegador. Se renta por periodos y hay que mantenerla vigente; si vence, la plataforma deja de ser accesible por ese nombre.</td></tr>
+      <tr><td class="k">Base de datos</td><td>Es donde se guardan clientes, terrenos, contratos, pagos y documentos, con respaldos para que la información no se pierda.</td></tr>
+      <tr><td class="k">Servicios de apoyo</td><td>Envío de los correos de recordatorio, monitoreo de que todo siga disponible y mantenimiento básico del funcionamiento.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p>Es un <strong>pago mensual recurrente</strong>, igual que la luz o el internet del local: mientras el sistema esté encendido y funcionando, existe el costo. <strong>No es una segunda cuota del desarrollo</strong> ni un cobro por el mapa —el mapa usa tecnología gratuita y de código abierto.</p>
+  </div>
+  <p>El monto puede cambiar en el futuro si aumenta considerablemente el número de usuarios, el almacenamiento, el envío de correos o el consumo de servicios externos. Cualquier incremento se le comunicaría antes de aplicarlo.</p>
+</section>
+
+<!-- ============ 20. SEGUNDA ETAPA ============ -->
+<section>
+  <div class="sec-head"><span class="snum">20</span><h2>Segunda etapa</h2></div>
+  <p>La plataforma queda preparada para crecer. Estas funciones pueden agregarse después, conforme el negocio lo requiera, y se cotizan por separado:</p>
+  <p>
+    <span class="tag">Pagos en línea</span><span class="tag">WhatsApp</span><span class="tag">Firma electrónica</span>
+    <span class="tag">Importación de planos</span><span class="tag">AutoCAD / GIS</span><span class="tag">Mapas avanzados</span>
+    <span class="tag">Reportes avanzados</span><span class="tag">Exportar Excel y PDF</span><span class="tag">PWA avanzada</span>
+    <span class="tag">Automatizaciones</span><span class="tag">Multiempresa</span><span class="tag">Multi-desarrollo</span>
+    <span class="tag">App móvil</span><span class="tag">Integración contable</span>
+  </p>
+  <p>La recomendación es iniciar con lo esencial, usarlo en la operación real y decidir después qué vale la pena agregar.</p>
+</section>
+
+<!-- ============ 21. CONCLUSIÓN ============ -->
+<section>
+  <div class="sec-head"><span class="snum">21</span><h2>Conclusión</h2></div>
+  <p>El negocio ya funciona. Lo que esta plataforma cambia es <strong>cómo se administra</strong>: pasar de información repartida entre Excel, libretas, mensajes y carpetas, a un solo lugar donde cada terreno, cada contrato y cada pago están conectados.</p>
+  <p>Es una inversión accesible para digitalizar la administración, con una herramienta moderna, sencilla de usar y preparada para crecer al ritmo de la empresa.</p>
+
+  <div class="price" style="margin-top:22px;">
+    <div><p class="eyebrow">Inversión inicial</p><p class="amount">$23,000 <span>MXN</span></p><p class="note">$11,500 al inicio y $11,500 a la entrega.</p></div>
+    <div><p class="eyebrow">Operación mensual</p><p class="amount">$300 <span>MXN / mes</span></p><p class="note">Servidor, dominio y base de datos, 24/7.</p></div>
+  </div>
+
+  <div class="close">
+    <p class="eyebrow">Siguiente paso</p>
+    <h2>Revisar la propuesta y definir el arranque</h2>
+    <p style="margin-top:10px;max-width:56ch;">Con su aprobación se define la fecha de inicio y comienza el desarrollo de la plataforma tal como se muestra en este documento.</p>
+    <div class="sign">
+      <span>PcElectronics · Desarrollo de software</span>
+      <span>facebook.com/PcElectronics7</span>
+      <span>Propuesta del 25 de agosto de 2026</span>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
